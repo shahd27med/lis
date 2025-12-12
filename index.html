@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reception Dashboard - Medical Lab System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/reception.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-hospital-alt"></i>
+                <h1>EliteLab LIS</h1>
+                <span class="badge">Reception</span>
+            </div>
+        </div>
+        
+        <div class="nav-center">
+            <div class="current-time">
+                <i class="far fa-clock"></i>
+                <span id="live-time">10:30 AM</span>
+                <span class="date">Monday, March 15, 2024</span>
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fas fa-user-nurse"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="name">Sarah Johnson</span>
+                        <span class="role">Receptionist</span>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+            
+            <div class="notification-icon">
+                <i class="far fa-bell"></i>
+                <span class="badge">3</span>
+            </div>
+            
+            <button class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-tachometer-alt"></i> Main Menu</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="index.html" class="active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <div class="menu-section">
+                    <h4><i class="fas fa-user-injured"></i> Patients</h4>
+                    <a href="patients/register.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Register New Patient</span>
+                    </a>
+                    <a href="patients/search.html">
+                        <i class="fas fa-search"></i>
+                        <span>Search Patients</span>
+                    </a>
+                    <a href="patients/list.html">
+                        <i class="fas fa-list"></i>
+                        <span>All Patients</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h4><i class="fas fa-file-medical"></i> Test Orders</h4>
+                    <a href="orders/create.html">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>New Test Order</span>
+                    </a>
+                    <a href="orders/list.html">
+                        <i class="fas fa-tasks"></i>
+                        <span>All Orders</span>
+                        <span class="badge">12</span>
+                    </a>
+                    <a href="orders/pending.html">
+                        <i class="fas fa-hourglass-half"></i>
+                        <span>Pending Orders</span>
+                        <span class="badge warning">5</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h4><i class="fas fa-vial"></i> Samples</h4>
+                    <a href="samples/receive.html">
+                        <i class="fas fa-inbox"></i>
+                        <span>Receive Samples</span>
+                    </a>
+                    <a href="samples/track.html">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Track Samples</span>
+                    </a>
+                    <a href="samples/labels.html">
+                        <i class="fas fa-print"></i>
+                        <span>Print Labels</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h4><i class="fas fa-money-bill-wave"></i> Billing</h4>
+                    <a href="billing/create.html">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Create Invoice</span>
+                    </a>
+                    <a href="billing/list.html">
+                        <i class="fas fa-receipt"></i>
+                        <span>All Invoices</span>
+                    </a>
+                    <a href="billing/payments.html">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <h4><i class="fas fa-chart-line"></i> Reports</h4>
+                    <a href="reports/daily.html">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Daily Report</span>
+                    </a>
+                    <!-- <a href="reports/financial.html">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Financial Report</span>
+                    </a> -->
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <div class="status-dot online"></div>
+                    <span>System Online</span>
+                </div>
+                <div class="version">v2.1.0</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h2>Welcome back, Sarah!</h2>
+                    <p>You have <span class="highlight">5 pending orders</span> and <span class="highlight">3 samples to receive</span> today.</p>
+                </div>
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-user-plus"></i>
+                        <div>
+                            <span class="number">8</span>
+                            <span class="label">New Patients Today</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-file-medical"></i>
+                        <div>
+                            <span class="number">24</span>
+                            <span class="label">Total Orders</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-vial"></i>
+                        <div>
+                            <span class="number">18</span>
+                            <span class="label">Samples Received</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions-section">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="actions-grid">
+                    <a href="patients/register.html" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h4>Register Patient</h4>
+                        <p>Add new patient to system</p>
+                        <span class="shortcut">Ctrl + P</span>
+                    </a>
+                    
+                    <a href="orders/create.html" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-file-medical"></i>
+                        </div>
+                        <h4>New Test Order</h4>
+                        <p>Create lab test request</p>
+                        <span class="shortcut">Ctrl + T</span>
+                    </a>
+                    
+                    <a href="samples/receive.html" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-vial"></i>
+                        </div>
+                        <h4>Receive Sample</h4>
+                        <p>Log incoming samples</p>
+                        <span class="shortcut">Ctrl + S</span>
+                    </a>
+                    
+                    <a href="billing/create.html" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <h4>Generate Invoice</h4>
+                        <p>Create patient invoice</p>
+                        <span class="shortcut">Ctrl + I</span>
+                    </a>
+                    
+                    <a href="patients/search.html" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h4>Find Patient</h4>
+                        <p>Search patient records</p>
+                        <span class="shortcut">Ctrl + F</span>
+                    </a>
+                    
+                    <a href="orders/list.html" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <h4>View All Orders</h4>
+                        <p>Browse all test orders</p>
+                        <span class="shortcut">Ctrl + O</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="dashboard-row">
+                <!-- Pending Tasks -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tasks"></i> Pending Tasks</h3>
+                        <a href="#" class="view-all">View All</a>
+                    </div>
+                    <div class="tasks-list">
+                        <div class="task-item high">
+                            <div class="task-checkbox">
+                                <input type="checkbox" id="task1">
+                                <label for="task1"></label>
+                            </div>
+                            <div class="task-content">
+                                <p>Generate invoice for John Smith</p>
+                                <div class="task-meta">
+                                    <span class="patient">John Smith (P-1001)</span>
+                                    <span class="time">Due in 1 hour</span>
+                                </div>
+                            </div>
+                            <button class="task-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="task-item medium">
+                            <div class="task-checkbox">
+                                <input type="checkbox" id="task2">
+                                <label for="task2"></label>
+                            </div>
+                            <div class="task-content">
+                                <p>Receive pending samples (3 items)</p>
+                                <div class="task-meta">
+                                    <span class="patient">Waiting at reception</span>
+                                    <span class="time">Due today</span>
+                                </div>
+                            </div>
+                            <button class="task-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="task-item">
+                            <div class="task-checkbox">
+                                <input type="checkbox" id="task3">
+                                <label for="task3"></label>
+                            </div>
+                            <div class="task-content">
+                                <p>Update patient contact information</p>
+                                <div class="task-meta">
+                                    <span class="patient">5 patients need update</span>
+                                    <span class="time">Due this week</span>
+                                </div>
+                            </div>
+                            <button class="task-action">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Recent Orders</h3>
+                        <a href="orders/list.html" class="view-all">View All</a>
+                    </div>
+                    <div class="orders-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Patient</th>
+                                    <th>Tests</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><a href="#">#ORD-2024-001</a></td>
+                                    <td>John Smith</td>
+                                    <td>CBC, Lipid</td>
+                                    <td><span class="status pending">Pending</span></td>
+                                    <td>10:30 AM</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="#">#ORD-2024-002</a></td>
+                                    <td>Maria Garcia</td>
+                                    <td>Liver Function</td>
+                                    <td><span class="status processing">Processing</span></td>
+                                    <td>09:45 AM</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="#">#ORD-2024-003</a></td>
+                                    <td>Robert Kim</td>
+                                    <td>Urinalysis</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                    <td>Yesterday</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="#">#ORD-2024-004</a></td>
+                                    <td>Sarah Johnson</td>
+                                    <td>CBC</td>
+                                    <td><span class="status pending">Pending</span></td>
+                                    <td>Yesterday</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Statistics -->
+            <div class="dashboard-card full-width">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Today's Statistics</h3>
+                    <div class="time-filter">
+                        <button class="active">Today</button>
+                        <button>Week</button>
+                        <button>Month</button>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="number">24</span>
+                            <span class="label">Total Patients</span>
+                            <span class="trend up">+12% from yesterday</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-medical"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="number">18</span>
+                            <span class="label">Test Orders</span>
+                            <span class="trend up">+3 from yesterday</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-icon">
+                            <i class="fas fa-vial"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="number">15</span>
+                            <span class="label">Samples Processed</span>
+                            <span class="trend down">-2 from yesterday</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="number">$2,450</span>
+                            <span class="label">Revenue Today</span>
+                            <span class="trend up">+15% from yesterday</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="dashboard-footer">
+                <div class="footer-content">
+                    <div class="shift-info">
+                        <h4><i class="fas fa-clock"></i> Current Shift</h4>
+                        <p>Morning Shift (8:00 AM - 4:00 PM)</p>
+                        <p>Next Shift: <strong>Evening (4:00 PM - 12:00 AM)</strong></p>
+                    </div>
+                    
+                    <div class="system-info">
+                        <h4><i class="fas fa-info-circle"></i> System Info</h4>
+                        <p>Last Backup: Today, 2:00 AM</p>
+                        <p>Database: <span class="status online">Healthy</span></p>
+                    </div>
+                    
+                    <div class="quick-links">
+                        <h4><i class="fas fa-link"></i> Quick Links</h4>
+                        <a href="#"><i class="fas fa-print"></i> Print Labels</a>
+                        <a href="#"><i class="fas fa-calendar"></i> Schedule</a>
+                        <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+                    </div>
+                </div>
+                
+                <div class="footer-bottom">
+                    <p>&copy; 2024 EliteLab Laboratory Information System. All rights reserved.</p>
+                    <p>Logged in as: <strong>Sarah Johnson</strong> | Role: <strong>Receptionist</strong></p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Quick Patient Modal -->
+    <div class="modal" id="quickPatientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Quick Patient Lookup</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="search-input" placeholder="Search by name, ID, or phone...">
+                <div class="search-results">
+                    <!-- Results will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLiveTime();
+            setupDashboardInteractions();
+        });
+    </script>
+</body>
+</html>

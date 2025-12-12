@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample Tracking - Lab Management</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reception.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Sample Tracking Specific Styles */
+        .tracking-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .tracking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        /* Search and Filter Section */
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .search-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-top: 4px solid;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.pending { border-top-color: #f39c12; }
+        .stat-card.collected { border-top-color: #3498db; }
+        .stat-card.received { border-top-color: #9b59b6; }
+        .stat-card.processing { border-top-color: #1abc9c; }
+        .stat-card.completed { border-top-color: #27ae60; }
+        .stat-card.delayed { border-top-color: #e74c3c; }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .stat-pending .stat-number { color: #f39c12; }
+        .stat-collected .stat-number { color: #3498db; }
+        .stat-received .stat-number { color: #9b59b6; }
+        .stat-processing .stat-number { color: #1abc9c; }
+        .stat-completed .stat-number { color: #27ae60; }
+        .stat-delayed .stat-number { color: #e74c3c; }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+        
+        /* Tracking Table */
+        .tracking-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .tracking-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .tracking-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            color: #2c3e50;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+        }
+        
+        .tracking-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        .tracking-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .sample-barcode {
+            font-family: 'Courier New', monospace;
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        /* Sample Status */
+        .sample-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            gap: 5px;
+        }
+        
+        .status-pending { background: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .status-collected { background: rgba(52, 152, 219, 0.1); color: #3498db; }
+        .status-received { background: rgba(155, 89, 182, 0.1); color: #9b59b6; }
+        .status-processing { background: rgba(26, 188, 156, 0.1); color: #1abc9c; }
+        .status-analyzing { background: rgba(241, 196, 15, 0.1); color: #f1c40f; }
+        .status-completed { background: rgba(39, 174, 96, 0.1); color: #27ae60; }
+        .status-delayed { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        .status-rejected { background: rgba(149, 165, 166, 0.1); color: #95a5a6; }
+        
+        /* Progress Bar */
+        .sample-progress {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-pending { background: #f39c12; width: 20%; }
+        .progress-collected { background: #3498db; width: 40%; }
+        .progress-received { background: #9b59b6; width: 60%; }
+        .progress-processing { background: #1abc9c; width: 80%; }
+        .progress-completed { background: #27ae60; width: 100%; }
+        
+        /* Timeline View */
+        .timeline-view {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .timeline-container {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-track {
+            display: flex;
+            overflow-x: auto;
+            padding: 20px 0;
+            gap: 30px;
+        }
+        
+        .timeline-item-track {
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid;
+        }
+        
+        .timeline-item-track.pending { border-left-color: #f39c12; }
+        .timeline-item-track.collected { border-left-color: #3498db; }
+        .timeline-item-track.received { border-left-color: #9b59b6; }
+        .timeline-item-track.processing { border-left-color: #1abc9c; }
+        
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        /* Map View */
+        .map-view {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: none;
+        }
+        
+        .map-container {
+            height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        /* Quick Actions */
+        .quick-actions-track {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+        
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            gap: 5px;
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .view-btn {
+            padding: 8px 20px;
+            border: none;
+            background: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+        
+        .view-btn.active {
+            background: white;
+            color: #3498db;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Sample Details Modal */
+        .sample-details-modal .modal-content {
+            max-width: 900px;
+        }
+        
+        .sample-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .sample-timeline-detailed {
+            margin-top: 30px;
+        }
+        
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .timeline-step.completed {
+            background: rgba(39, 174, 96, 0.1);
+            border-left: 4px solid #27ae60;
+        }
+        
+        .timeline-step.current {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+        }
+        
+        .timeline-step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .timeline-step.completed .timeline-step-icon {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .timeline-step.current .timeline-step-icon {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tracking-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-actions {
+                flex-direction: column;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .tracking-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .quick-actions-track {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-vial"></i>
+                <h1>Sample Tracking</h1>
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="name">Dr. Ahmed Hassan</span>
+                        <span class="role">Lab Supervisor</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <main class="main-content">
+            <div class="tracking-container">
+                <!-- Header -->
+                <div class="tracking-header">
+                    <div>
+                        <h2 style="color: #2c3e50; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-map-marker-alt"></i> Sample Tracking Dashboard
+                        </h2>
+                        <p style="color: #7f8c8d; margin: 5px 0 0 0; font-size: 0.95rem;">
+                            Track and monitor all laboratory samples in real-time
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="scanBarcode()">
+                            <i class="fas fa-barcode"></i> Scan Barcode
+                        </button>
+                        <button class="btn btn-success" onclick="updateMultipleSamples()">
+                            <i class="fas fa-sync-alt"></i> Bulk Update
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card pending" onclick="filterSamples('pending')">
+                        <span class="stat-number stat-pending" id="pendingCount">12</span>
+                        <span class="stat-label">Awaiting Collection</span>
+                    </div>
+                    
+                    <div class="stat-card collected" onclick="filterSamples('collected')">
+                        <span class="stat-number stat-collected" id="collectedCount">24</span>
+                        <span class="stat-label">Collected Today</span>
+                    </div>
+                    
+                    <div class="stat-card received" onclick="filterSamples('received')">
+                        <span class="stat-number stat-received" id="receivedCount">18</span>
+                        <span class="stat-label">In Transit</span>
+                    </div>
+                    
+                    <div class="stat-card processing" onclick="filterSamples('processing')">
+                        <span class="stat-number stat-processing" id="processingCount">42</span>
+                        <span class="stat-label">Processing</span>
+                    </div>
+                    
+                    <div class="stat-card completed" onclick="filterSamples('completed')">
+                        <span class="stat-number stat-completed" id="completedCount">156</span>
+                        <span class="stat-label">Completed Today</span>
+                    </div>
+                    
+                    <div class="stat-card delayed" onclick="filterSamples('delayed')">
+                        <span class="stat-number stat-delayed" id="delayedCount">3</span>
+                        <span class="stat-label">Delayed Samples</span>
+                    </div>
+                </div>
+
+                <!-- Search Section -->
+                <div class="search-section">
+                    <h3 style="color: #2c3e50; margin-bottom: 20px;"><i class="fas fa-search"></i> Find Samples</h3>
+                    <div class="search-grid">
+                        <div class="form-group">
+                            <label for="searchBarcode">Barcode/ID</label>
+                            <input type="text" id="searchBarcode" class="form-control" placeholder="Scan or enter barcode...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="searchPatient">Patient Name/ID</label>
+                            <input type="text" id="searchPatient" class="form-control" placeholder="Patient name or ID...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="searchOrder">Order ID</label>
+                            <input type="text" id="searchOrder" class="form-control" placeholder="Order number...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="searchStatus">Status</label>
+                            <select id="searchStatus" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending Collection</option>
+                                <option value="collected">Collected</option>
+                                <option value="received">Received in Lab</option>
+                                <option value="processing">Processing</option>
+                                <option value="analyzing">Analyzing</option>
+                                <option value="completed">Completed</option>
+                                <option value="delayed">Delayed</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="search-actions">
+                        <button class="btn btn-secondary" onclick="clearSearch()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                        <button class="btn btn-primary" onclick="searchSamples()">
+                            <i class="fas fa-search"></i> Search Samples
+                        </button>
+                        <button class="btn btn-success" onclick="exportTrackingData()">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- View Toggle -->
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="switchView('table')">
+                        <i class="fas fa-table"></i> Table View
+                    </button>
+                    <button class="view-btn" onclick="switchView('timeline')">
+                        <i class="fas fa-stream"></i> Timeline
+                    </button>
+                    <button class="view-btn" onclick="switchView('map')">
+                        <i class="fas fa-map"></i> Location Map
+                    </button>
+                </div>
+
+                <!-- Table View (Default) -->
+                <div class="tracking-section" id="tableView">
+                    <div class="table-header">
+                        <h3 style="color: #2c3e50; margin: 0;"><i class="fas fa-list"></i> Sample Tracking List</h3>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <span style="color: #7f8c8d; font-size: 0.9rem;" id="totalSamplesCount">Showing 45 samples</span>
+                            <select class="form-control" style="width: 150px;" onchange="filterByDepartment()">
+                                <option value="">All Departments</option>
+                                <option value="hematology">Hematology</option>
+                                <option value="chemistry">Chemistry</option>
+                                <option value="microbiology">Microbiology</option>
+                                <option value="pathology">Pathology</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="tracking-table" id="trackingTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">
+                                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                    </th>
+                                    <th>Sample ID</th>
+                                    <th>Patient</th>
+                                    <th>Test</th>
+                                    <th>Status</th>
+                                    <th>Progress</th>
+                                    <th>Location</th>
+                                    <th>Time in Lab</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trackingTableBody">
+                                <!-- Samples will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="empty-state" id="emptySamples" style="display: none;">
+                        <i class="fas fa-vial fa-2x"></i>
+                        <h3>No Samples Found</h3>
+                        <p>No samples match your search criteria.</p>
+                        <button class="btn btn-primary" onclick="clearSearch()">
+                            <i class="fas fa-times"></i> Clear Search
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Timeline View -->
+                <div class="timeline-view" id="timelineView" style="display: none;">
+                    <div class="table-header">
+                        <h3 style="color: #2c3e50; margin: 0;"><i class="fas fa-stream"></i> Sample Timeline View</h3>
+                        <button class="btn btn-secondary" onclick="refreshTimeline()">
+                            <i class="fas fa-redo"></i> Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="timeline-container">
+                        <div class="timeline-track" id="timelineTrack">
+                            <!-- Timeline items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map View -->
+                <div class="map-view" id="mapView">
+                    <div class="table-header">
+                        <h3 style="color: #2c3e50; margin: 0;"><i class="fas fa-map"></i> Sample Location Map</h3>
+                        <button class="btn btn-primary" onclick="refreshMap()">
+                            <i class="fas fa-sync-alt"></i> Update Locations
+                        </button>
+                    </div>
+                    
+                    <div class="map-container" id="sampleMap">
+                        <div style="text-align: center;">
+                            <i class="fas fa-map-marked-alt fa-3x" style="margin-bottom: 20px;"></i>
+                            <h3 style="margin-bottom: 10px;">Sample Location Tracking</h3>
+                            <p>Real-time GPS tracking of sample transportation</p>
+                            <button class="btn btn-light" style="margin-top: 20px;" onclick="enableGPSTracking()">
+                                <i class="fas fa-satellite"></i> Enable GPS Tracking
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #2c3e50; margin-bottom: 15px;">Sample Locations</h4>
+                        <div id="locationList">
+                            <!-- Location list will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-track">
+                    <button class="btn btn-primary" onclick="printSampleLabels()">
+                        <i class="fas fa-tags"></i> Print Labels
+                    </button>
+                    <button class="btn btn-success" onclick="receiveSamples()">
+                        <i class="fas fa-inbox"></i> Receive Samples
+                    </button>
+                    <button class="btn btn-info" onclick="transferSamples()">
+                        <i class="fas fa-exchange-alt"></i> Transfer Samples
+                    </button>
+                    <button class="btn btn-warning" onclick="flagDelayedSamples()">
+                        <i class="fas fa-exclamation-triangle"></i> Flag Delayed
+                    </button>
+                    <button class="btn btn-secondary" onclick="generateTrackingReport()">
+                        <i class="fas fa-chart-bar"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sample Details Modal -->
+    <div class="modal sample-details-modal" id="sampleDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-vial"></i> Sample Details</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="sampleDetailsContent">
+                    <!-- Sample details will be populated by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSampleDetails()">Close</button>
+                <button class="btn btn-primary" onclick="updateSampleStatus()">
+                    <i class="fas fa-edit"></i> Update Status
+                </button>
+                <button class="btn btn-success" onclick="printSampleReport()">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div class="modal" id="updateStatusModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-exchange-alt"></i> Update Sample Status</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="sampleStatus">New Status</label>
+                    <select id="sampleStatus" class="form-control">
+                        <option value="pending">Pending Collection</option>
+                        <option value="collected">Collected</option>
+                        <option value="received">Received in Lab</option>
+                        <option value="processing">Processing</option>
+                        <option value="analyzing">Analyzing</option>
+                        <option value="completed">Completed</option>
+                        <option value="delayed">Delayed</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sampleLocation">Current Location</label>
+                    <select id="sampleLocation" class="form-control">
+                        <option value="">Select Location</option>
+                        <option value="collection_room">Collection Room</option>
+                        <option value="reception">Reception</option>
+                        <option value="hematology_lab">Hematology Lab</option>
+                        <option value="chemistry_lab">Chemistry Lab</option>
+                        <option value="microbiology_lab">Microbiology Lab</option>
+                        <option value="storage">Storage</option>
+                        <option value="disposal">Disposal</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="statusNotes">Notes</label>
+                    <textarea id="statusNotes" class="form-control" rows="3" placeholder="Add any notes about status change..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="sendNotification">
+                        Send notification to responsible technician
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUpdateModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveStatusUpdate()">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scan Barcode Modal -->
+    <div class="modal" id="scanModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-barcode"></i> Scan Sample Barcode</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; padding: 30px;">
+                    <div id="scannerContainer" style="margin-bottom: 30px;">
+                        <div style="width: 100%; height: 300px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <div style="text-align: center;">
+                                <i class="fas fa-barcode fa-4x" style="color: #3498db; margin-bottom: 20px;"></i>
+                                <h3>Ready to Scan</h3>
+                                <p>Point camera at sample barcode</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <p>Or enter barcode manually:</p>
+                        <input type="text" id="manualBarcode" class="form-control" placeholder="Enter barcode..." style="text-align: center; font-size: 1.2rem;">
+                    </div>
+                    
+                    <div id="scanResult" style="display: none; padding: 20px; background: #27ae60; color: white; border-radius: 8px; margin-top: 20px;">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                        <h3 style="margin: 10px 0;">Barcode Scanned Successfully!</h3>
+                        <p id="scannedSampleInfo"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeScanModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="startScanner()">
+                    <i class="fas fa-camera"></i> Start Scanner
+                </button>
+                <button class="btn btn-success" onclick="processBarcode()">
+                    <i class="fas fa-search"></i> Lookup Sample
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/main.js"></script>
+    <script src="../js/samples-track.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSampleTracking();
+        });
+    </script>
+</body>
+</html>

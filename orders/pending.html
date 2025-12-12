@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Orders - Lab Management</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reception.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Pending Orders Specific Styles */
+        .pending-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .pending-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        /* Stats Cards */
+        .stats-grid-pending {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card-pending {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-top: 4px solid;
+        }
+        
+        .stat-card-pending:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card-pending.pending { border-top-color: #f39c12; }
+        .stat-card-pending.collected { border-top-color: #3498db; }
+        .stat-card-pending.processing { border-top-color: #9b59b6; }
+        .stat-card-pending.delayed { border-top-color: #e74c3c; }
+        .stat-card-pending.urgent { border-top-color: #c0392b; }
+        
+        .stat-number-pending {
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .stat-pending .stat-number-pending { color: #f39c12; }
+        .stat-collected .stat-number-pending { color: #3498db; }
+        .stat-processing .stat-number-pending { color: #9b59b6; }
+        .stat-delayed .stat-number-pending { color: #e74c3c; }
+        .stat-urgent .stat-number-pending { color: #c0392b; }
+        
+        .stat-label-pending {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        /* Orders Grid */
+        .orders-grid-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .order-card-pending {
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+            background: white;
+        }
+        
+        .order-card-pending:hover {
+            border-color: #3498db;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .order-card-pending.urgent {
+            border-left: 5px solid #e74c3c;
+            background: rgba(231, 76, 60, 0.02);
+        }
+        
+        .order-card-pending.delayed {
+            border-left: 5px solid #f39c12;
+            background: rgba(243, 156, 18, 0.02);
+        }
+        
+        .order-card-pending.normal {
+            border-left: 5px solid #3498db;
+        }
+        
+        .order-header-pending {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-id-pending {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        .order-status-pending {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending-badge { background: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .status-collected-badge { background: rgba(52, 152, 219, 0.1); color: #3498db; }
+        .status-processing-badge { background: rgba(155, 89, 182, 0.1); color: #9b59b6; }
+        
+        /* Patient Info */
+        .patient-info-pending {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .patient-avatar-pending {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        /* Tests List */
+        .tests-list-pending {
+            margin: 15px 0;
+        }
+        
+        .test-item-pending {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .test-item-pending:last-child {
+            border-bottom: none;
+        }
+        
+        /* Priority Badge */
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            gap: 4px;
+        }
+        
+        .priority-normal { background: rgba(52, 152, 219, 0.1); color: #3498db; }
+        .priority-high { background: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .priority-urgent { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        
+        /* Timeline */
+        .order-timeline {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .timeline-item-pending {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+        
+        .timeline-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3498db;
+            flex-shrink: 0;
+        }
+        
+        .timeline-dot.completed {
+            background: #27ae60;
+        }
+        
+        /* Actions */
+        .order-actions-pending {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Filter Section */
+        .filter-section-pending {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .filter-grid-pending {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Quick Actions */
+        .quick-actions-pending {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .pending-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-grid-pending {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions-pending {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-clock"></i>
+                <h1>Pending Orders</h1>
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="name">Dr. Ahmed Hassan</span>
+                        <span class="role">Lab Technician</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <main class="main-content">
+            <div class="pending-container">
+                <!-- Header -->
+                <div class="pending-header">
+                    <div>
+                        <h2 style="color: #2c3e50; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-tasks"></i> Pending Orders Dashboard
+                        </h2>
+                        <p style="color: #7f8c8d; margin: 5px 0 0 0; font-size: 0.95rem;">
+                            Track and manage all pending laboratory orders
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="createNewOrder()">
+                            <i class="fas fa-plus-circle"></i> New Order
+                        </button>
+                        <button class="btn btn-success" onclick="processBatch()">
+                            <i class="fas fa-cogs"></i> Process Batch
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-grid-pending">
+                    <div class="stat-card-pending pending" onclick="filterByOrderStatus('pending')">
+                        <span class="stat-number-pending stat-pending" id="pendingOrders">24</span>
+                        <span class="stat-label-pending">Awaiting Collection</span>
+                    </div>
+                    
+                    <div class="stat-card-pending collected" onclick="filterByOrderStatus('collected')">
+                        <span class="stat-number-pending stat-collected" id="collectedOrders">18</span>
+                        <span class="stat-label-pending">Samples Collected</span>
+                    </div>
+                    
+                    <div class="stat-card-pending processing" onclick="filterByOrderStatus('processing')">
+                        <span class="stat-number-pending stat-processing" id="processingOrders">42</span>
+                        <span class="stat-label-pending">Processing</span>
+                    </div>
+                    
+                    <div class="stat-card-pending delayed" onclick="filterByOrderStatus('delayed')">
+                        <span class="stat-number-pending stat-delayed" id="delayedOrders">7</span>
+                        <span class="stat-label-pending">Delayed</span>
+                    </div>
+                    
+                    <div class="stat-card-pending urgent" onclick="filterByPriority('urgent')">
+                        <span class="stat-number-pending stat-urgent" id="urgentOrders">9</span>
+                        <span class="stat-label-pending">Urgent Priority</span>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section-pending">
+                    <h3 style="color: #2c3e50; margin-bottom: 20px;"><i class="fas fa-filter"></i> Filter Orders</h3>
+                    <div class="filter-grid-pending">
+                        <div class="form-group">
+                            <label for="filterOrderStatus">Order Status</label>
+                            <select id="filterOrderStatus" class="form-control">
+                                <option value="all">All Status</option>
+                                <option value="pending">Awaiting Collection</option>
+                                <option value="collected">Samples Collected</option>
+                                <option value="processing">Processing</option>
+                                <option value="delayed">Delayed</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterOrderPriority">Priority</label>
+                            <select id="filterOrderPriority" class="form-control">
+                                <option value="all">All Priorities</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="high">High</option>
+                                <option value="normal">Normal</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterOrderDepartment">Department</label>
+                            <select id="filterOrderDepartment" class="form-control">
+                                <option value="all">All Departments</option>
+                                <option value="hematology">Hematology</option>
+                                <option value="chemistry">Chemistry</option>
+                                <option value="microbiology">Microbiology</option>
+                                <option value="pathology">Pathology</option>
+                                <option value="urinalysis">Urinalysis</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterOrderDate">Expected Today</label>
+                            <select id="filterOrderDate" class="form-control">
+                                <option value="all">All Dates</option>
+                                <option value="today">Due Today</option>
+                                <option value="tomorrow">Due Tomorrow</option>
+                                <option value="overdue">Overdue</option>
+                                <option value="future">Future</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 10px;">
+                        <button class="btn btn-secondary" onclick="clearOrderFilters()">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                        <button class="btn btn-primary" onclick="applyOrderFilters()">
+                            <i class="fas fa-search"></i> Filter Orders
+                        </button>
+                        <button class="btn btn-success" onclick="exportPendingOrders()">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Orders Grid -->
+                <div class="orders-grid-section">
+                    <div class="table-header-patients" style="margin-bottom: 20px;">
+                        <h3 style="color: #2c3e50; margin: 0;"><i class="fas fa-th-list"></i> Pending Orders</h3>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <span style="color: #7f8c8d; font-size: 0.9rem;" id="showingOrdersCount">Showing 24 orders</span>
+                            <select class="form-control" style="width: 150px;" onchange="sortOrders()">
+                                <option value="priority">By Priority</option>
+                                <option value="time">By Time</option>
+                                <option value="patient">By Patient</option>
+                                <option value="department">By Department</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="orders-grid" id="ordersGrid">
+                        <!-- Orders will be populated by JavaScript -->
+                    </div>
+                    
+                    <div class="empty-state" id="emptyOrders" style="display: none;">
+                        <i class="fas fa-clipboard-list fa-2x"></i>
+                        <h3>No Pending Orders</h3>
+                        <p>All orders have been processed. Great work!</p>
+                        <button class="btn btn-primary" onclick="createNewOrder()">
+                            <i class="fas fa-plus-circle"></i> Create New Order
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-pending">
+                    <button class="btn btn-primary" onclick="collectAllSamples()">
+                        <i class="fas fa-vial"></i> Collect All Samples
+                    </button>
+                    <button class="btn btn-success" onclick="processAllUrgent()">
+                        <i class="fas fa-bolt"></i> Process Urgent Orders
+                    </button>
+                    <button class="btn btn-info" onclick="assignToTechnician()">
+                        <i class="fas fa-user-plus"></i> Assign to Technician
+                    </button>
+                    <button class="btn btn-warning" onclick="sendReminders()">
+                        <i class="fas fa-bell"></i> Send Collection Reminders
+                    </button>
+                    <button class="btn btn-secondary" onclick="generatePendingReport()">
+                        <i class="fas fa-file-alt"></i> Generate Pending Report
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/main.js"></script>
+    <script src="../js/orders-pending.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePendingOrders();
+        });
+    </script>
+</body>
+</html>

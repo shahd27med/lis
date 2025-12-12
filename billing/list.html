@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing List - Lab Management</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reception.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Billing List Specific Styles */
+        .billing-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .billing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        /* Stats Cards */
+        .stats-grid-billing {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card-billing {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-top: 4px solid;
+        }
+        
+        .stat-card-billing:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card-billing.total { border-top-color: #2c3e50; }
+        .stat-card-billing.paid { border-top-color: #27ae60; }
+        .stat-card-billing.pending { border-top-color: #f39c12; }
+        .stat-card-billing.overdue { border-top-color: #e74c3c; }
+        .stat-card-billing.partial { border-top-color: #3498db; }
+        
+        .stat-number-billing {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .stat-total .stat-number-billing { color: #2c3e50; }
+        .stat-paid .stat-number-billing { color: #27ae60; }
+        .stat-pending .stat-number-billing { color: #f39c12; }
+        .stat-overdue .stat-number-billing { color: #e74c3c; }
+        .stat-partial .stat-number-billing { color: #3498db; }
+        
+        .stat-label-billing {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+        
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        
+        /* Invoices Table */
+        .invoices-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .table-header-billing {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .invoices-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .invoices-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            color: #2c3e50;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+        }
+        
+        .invoices-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        .invoices-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Invoice Status */
+        .invoice-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            gap: 5px;
+        }
+        
+        .status-paid { background: rgba(39, 174, 96, 0.1); color: #27ae60; }
+        .status-pending { background: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .status-overdue { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        .status-partial { background: rgba(52, 152, 219, 0.1); color: #3498db; }
+        .status-cancelled { background: rgba(149, 165, 166, 0.1); color: #95a5a6; }
+        
+        /* Invoice Amount */
+        .invoice-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .amount-paid { color: #27ae60; }
+        .amount-pending { color: #f39c12; }
+        .amount-overdue { color: #e74c3c; }
+        
+        /* Payment Method */
+        .payment-method {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        
+        /* Quick Actions */
+        .quick-actions-billing {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+        
+        /* Summary Section */
+        .summary-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .summary-card {
+            padding: 20px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        
+        .summary-card h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Charts */
+        .charts-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Export Options */
+        .export-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .billing-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-actions {
+                flex-direction: column;
+            }
+            
+            .table-header-billing {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .invoices-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions-billing {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <h1>Billing List</h1>
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="name">Sarah Johnson</span>
+                        <span class="role">Billing Manager</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <main class="main-content">
+            <div class="billing-container">
+                <!-- Header -->
+                <div class="billing-header">
+                    <div>
+                        <h2 style="color: #2c3e50; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-chart-line"></i> Billing Dashboard
+                        </h2>
+                        <p style="color: #7f8c8d; margin: 5px 0 0 0; font-size: 0.95rem;">
+                            Manage and track all laboratory invoices
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="createNewInvoice()">
+                            <i class="fas fa-plus-circle"></i> New Invoice
+                        </button>
+                        <button class="btn btn-success" onclick="recordPayment()">
+                            <i class="fas fa-money-bill-wave"></i> Record Payment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid-billing">
+                    <div class="stat-card-billing total" onclick="filterByStatus('all')">
+                        <span class="stat-number-billing stat-total" id="totalInvoices">245</span>
+                        <span class="stat-label-billing">Total Invoices</span>
+                    </div>
+                    
+                    <div class="stat-card-billing paid" onclick="filterByStatus('paid')">
+                        <span class="stat-number-billing stat-paid" id="paidInvoices">189</span>
+                        <span class="stat-label-billing">Paid Invoices</span>
+                    </div>
+                    
+                    <div class="stat-card-billing pending" onclick="filterByStatus('pending')">
+                        <span class="stat-number-billing stat-pending" id="pendingInvoices">42</span>
+                        <span class="stat-label-billing">Pending Payment</span>
+                    </div>
+                    
+                    <div class="stat-card-billing overdue" onclick="filterByStatus('overdue')">
+                        <span class="stat-number-billing stat-overdue" id="overdueInvoices">14</span>
+                        <span class="stat-label-billing">Overdue</span>
+                    </div>
+                    
+                    <div class="stat-card-billing partial" onclick="filterByStatus('partial')">
+                        <span class="stat-number-billing stat-partial" id="partialInvoices">9</span>
+                        <span class="stat-label-billing">Partial Payment</span>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <h3 style="color: #2c3e50; margin-bottom: 20px;"><i class="fas fa-filter"></i> Filter Invoices</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label for="filterStatus">Status</label>
+                            <select id="filterStatus" class="form-control">
+                                <option value="all">All Status</option>
+                                <option value="paid">Paid</option>
+                                <option value="pending">Pending</option>
+                                <option value="overdue">Overdue</option>
+                                <option value="partial">Partial Payment</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterDate">Date Range</label>
+                            <select id="filterDate" class="form-control">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="quarter">This Quarter</option>
+                                <option value="year">This Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterPatient">Patient Name/ID</label>
+                            <input type="text" id="filterPatient" class="form-control" placeholder="Search patient...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterInvoice">Invoice Number</label>
+                            <input type="text" id="filterInvoice" class="form-control" placeholder="Search invoice...">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button class="btn btn-secondary" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                        <button class="btn btn-primary" onclick="applyFilters()">
+                            <i class="fas fa-search"></i> Search Invoices
+                        </button>
+                        <div class="export-options">
+                            <button class="btn btn-success" onclick="exportToExcel()">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </button>
+                            <button class="btn btn-danger" onclick="exportToPDF()">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoices Table -->
+                <div class="invoices-section">
+                    <div class="table-header-billing">
+                        <h3 style="color: #2c3e50; margin: 0;"><i class="fas fa-list"></i> Invoices List</h3>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <span style="color: #7f8c8d; font-size: 0.9rem;" id="showingCount">Showing 50 invoices</span>
+                            <select class="form-control" style="width: 150px;" onchange="changeViewMode()">
+                                <option value="all">All Invoices</option>
+                                <option value="unpaid">Unpaid Only</option>
+                                <option value="recent">Recent 30 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="invoices-table" id="invoicesTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">
+                                        <input type="checkbox" id="selectAllInvoices" onchange="toggleSelectAllInvoices()">
+                                    </th>
+                                    <th>Invoice #</th>
+                                    <th>Patient</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th>Payment Method</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoicesTableBody">
+                                <!-- Invoices will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="empty-state" id="emptyInvoices" style="display: none;">
+                        <i class="fas fa-file-invoice-dollar fa-2x"></i>
+                        <h3>No Invoices Found</h3>
+                        <p>No invoices match your search criteria.</p>
+                        <button class="btn btn-primary" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="color: #7f8c8d; font-size: 0.9rem;">
+                            Showing <span id="pageStart">1</span>-<span id="pageEnd">50</span> of <span id="totalCount">245</span> invoices
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="previousPage()" id="prevBtn" disabled>
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <button class="btn btn-secondary" onclick="nextPage()" id="nextBtn">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="summary-section">
+                    <h3 style="color: #2c3e50; margin-bottom: 20px;"><i class="fas fa-chart-pie"></i> Financial Summary</h3>
+                    
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <h4><i class="fas fa-money-bill-wave"></i> Revenue Summary</h4>
+                            <div style="margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Total Revenue:</span>
+                                    <span style="font-weight: 600; color: #2c3e50;" id="totalRevenue">$45,820.50</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Collected:</span>
+                                    <span style="font-weight: 600; color: #27ae60;" id="collectedAmount">$38,750.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Outstanding:</span>
+                                    <span style="font-weight: 600; color: #f39c12;" id="outstandingAmount">$7,070.50</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Collection Rate:</span>
+                                    <span style="font-weight: 600; color: #3498db;" id="collectionRate">84.6%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="summary-card">
+                            <h4><i class="fas fa-calendar-alt"></i> This Month</h4>
+                            <div style="margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Invoices Generated:</span>
+                                    <span style="font-weight: 600; color: #2c3e50;" id="monthInvoices">42</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Total Amount:</span>
+                                    <span style="font-weight: 600; color: #2c3e50;" id="monthAmount">$8,450.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Paid:</span>
+                                    <span style="font-weight: 600; color: #27ae60;" id="monthPaid">$6,920.50</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Pending:</span>
+                                    <span style="font-weight: 600; color: #f39c12;" id="monthPending">$1,529.50</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="summary-card">
+                            <h4><i class="fas fa-clock"></i> Aging Analysis</h4>
+                            <div style="margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>Current (0-30 days):</span>
+                                    <span style="font-weight: 600; color: #27ae60;" id="agingCurrent">$4,250.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>31-60 days:</span>
+                                    <span style="font-weight: 600; color: #f39c12;" id="aging60">$1,820.50</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>61-90 days:</span>
+                                    <span style="font-weight: 600; color: #e74c3c;" id="aging90">$750.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>> 90 days:</span>
+                                    <span style="font-weight: 600; color: #c0392b;" id="aging90plus">$250.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <h3 style="color: #2c3e50; margin-bottom: 20px;"><i class="fas fa-chart-bar"></i> Revenue Analytics</h3>
+                    
+                    <div class="charts-grid">
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 15px;">Monthly Revenue Trend</h4>
+                            <div class="chart-container">
+                                <div style="text-align: center; color: #7f8c8d;">
+                                    <i class="fas fa-chart-line fa-3x" style="margin-bottom: 20px;"></i>
+                                    <h4>Revenue Chart</h4>
+                                    <p>Monthly revenue visualization</p>
+                                    <button class="btn btn-primary" onclick="generateRevenueChart()" style="margin-top: 20px;">
+                                        <i class="fas fa-sync-alt"></i> Generate Chart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 15px;">Payment Status Distribution</h4>
+                            <div class="chart-container">
+                                <div style="text-align: center; color: #7f8c8d;">
+                                    <i class="fas fa-chart-pie fa-3x" style="margin-bottom: 20px;"></i>
+                                    <h4>Status Distribution</h4>
+                                    <p>Payment status pie chart</p>
+                                    <button class="btn btn-primary" onclick="generateStatusChart()" style="margin-top: 20px;">
+                                        <i class="fas fa-sync-alt"></i> Generate Chart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-billing">
+                    <button class="btn btn-primary" onclick="sendReminders()">
+                        <i class="fas fa-bell"></i> Send Payment Reminders
+                    </button>
+                    <button class="btn btn-success" onclick="processBatchPayments()">
+                        <i class="fas fa-money-check-alt"></i> Process Batch Payments
+                    </button>
+                    <button class="btn btn-info" onclick="generateFinancialReport()">
+                        <i class="fas fa-file-alt"></i> Generate Financial Report
+                    </button>
+                    <button class="btn btn-warning" onclick="reconcileAccounts()">
+                        <i class="fas fa-balance-scale"></i> Reconcile Accounts
+                    </button>
+                    <button class="btn btn-secondary" onclick="viewPaymentHistory()">
+                        <i class="fas fa-history"></i> View Payment History
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Invoice Details Modal -->
+    <div class="modal" id="invoiceDetailsModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-invoice"></i> Invoice Details</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="invoiceDetailsContent">
+                    <!-- Invoice details will be populated by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeInvoiceDetails()">Close</button>
+                <button class="btn btn-primary" onclick="printInvoice()">
+                    <i class="fas fa-print"></i> Print Invoice
+                </button>
+                <button class="btn btn-success" onclick="recordPaymentForInvoice()">
+                    <i class="fas fa-money-bill-wave"></i> Record Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Payment Modal -->
+    <div class="modal" id="recordPaymentModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-money-bill-wave"></i> Record Payment</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="paymentInvoice">Select Invoice</label>
+                    <select id="paymentInvoice" class="form-control">
+                        <option value="">Select an invoice...</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentAmount">Payment Amount ($)</label>
+                    <input type="number" id="paymentAmount" class="form-control" placeholder="0.00" step="0.01" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" class="form-control">
+                        <option value="cash">Cash</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="debit_card">Debit Card</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="check">Check</option>
+                        <option value="insurance">Insurance</option>
+                        <option value="online">Online Payment</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentDate">Payment Date</label>
+                    <input type="date" id="paymentDate" class="form-control" value="${new Date().toISOString().split('T')[0]}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentNotes">Notes (Optional)</label>
+                    <textarea id="paymentNotes" class="form-control" rows="3" placeholder="Add any payment notes..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="sendReceipt">
+                        Send payment receipt to patient
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePaymentModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="savePayment()">Record Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Report Modal -->
+    <div class="modal" id="reportModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Generate Financial Report</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="reportType">Report Type</label>
+                    <select id="reportType" class="form-control">
+                        <option value="revenue">Revenue Report</option>
+                        <option value="collections">Collections Report</option>
+                        <option value="aging">Aging Report</option>
+                        <option value="monthly">Monthly Summary</option>
+                        <option value="custom">Custom Report</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reportPeriod">Time Period</label>
+                    <select id="reportPeriod" class="form-control">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                
+                <div id="customDateRange" style="display: none;">
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reportFormat">Export Format</label>
+                    <select id="reportFormat" class="form-control">
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="csv">CSV File</option>
+                        <option value="html">HTML Report</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="includeDetails">
+                        Include invoice-level details
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeReportModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="generateReport()">
+                    <i class="fas fa-download"></i> Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/main.js"></script>
+    <script src="../js/billing-list.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeBillingList();
+        });
+    </script>
+</body>
+</html>

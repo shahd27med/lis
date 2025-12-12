@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New Patient - Reception</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reception.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Patient Registration Specific Styles */
+        .registration-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .registration-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .step-indicator:before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #dee2e6;
+            z-index: 1;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            background: #3498db;
+            border-color: #3498db;
+            color: white;
+        }
+        
+        .step.completed .step-circle {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+        
+        .step.completed .step-circle:after {
+            content: '✓';
+        }
+        
+        .step-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .step.active .step-label {
+            color: #3498db;
+            font-weight: 600;
+        }
+        
+        .form-sections {
+            display: none;
+        }
+        
+        .form-sections.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section-header h3 {
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+        
+        .section-optional {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group label.required:after {
+            content: ' *';
+            color: #e74c3c;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: #e74c3c;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .form-hint {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .radio-option input[type="radio"] {
+            margin: 0;
+        }
+        
+        .file-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+        
+        .file-upload i {
+            font-size: 48px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .uploaded-files {
+            margin-top: 20px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-icon {
+            color: #3498db;
+        }
+        
+        .file-remove {
+            color: #e74c3c;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        
+        .file-remove:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .btn-back {
+            padding: 12px 30px;
+            background: #ecf0f1;
+            border: none;
+            border-radius: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-back:hover {
+            background: #d5dbdb;
+        }
+        
+        .btn-next {
+            padding: 12px 30px;
+            background: #3498db;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-next:hover {
+            background: #2980b9;
+        }
+        
+        .btn-submit {
+            padding: 12px 30px;
+            background: #27ae60;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background: #219653;
+        }
+        
+        /* Patient Preview */
+        .patient-preview {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .preview-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .preview-value {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        /* Quick Search */
+        .quick-search-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        
+        .search-result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .result-details {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .no-results {
+            padding: 30px;
+            text-align: center;
+            color: #7f8c8d;
+        }
+        
+        /* Success Modal */
+        .success-modal .modal-content {
+            text-align: center;
+            max-width: 500px;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #27ae60;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 25px;
+        }
+        
+        .patient-id-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .success-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .step-indicator {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .step {
+                flex: 0 0 calc(50% - 15px);
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn-back, .btn-next, .btn-submit {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle" onclick="window.history.back()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-hospital-alt"></i>
+                <h1>Register New Patient</h1>
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <div class="user-menu">
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fas fa-user-nurse"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="name">Sarah Johnson</span>
+                        <span class="role">Receptionist</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <main class="main-content">
+            <div class="registration-container">
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Quick Search</div>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Personal Info</div>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Medical Info</div>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Contact Info</div>
+                    </div>
+                    <div class="step" data-step="5">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">Review & Submit</div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Quick Search -->
+                <div id="step1" class="form-sections active">
+                    <div class="quick-search-section">
+                        <h3><i class="fas fa-search"></i> Check Existing Patients</h3>
+                        <p class="form-hint">Search for existing patients to avoid duplicates before creating a new record.</p>
+                        
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="patientSearch" placeholder="Search by name, phone number, or national ID...">
+                        </div>
+                        
+                        <div class="search-results" id="searchResults">
+                            <!-- Results will appear here -->
+                            <div class="no-results">
+                                <i class="fas fa-search fa-2x" style="margin-bottom: 15px; color: #bdc3c7;"></i>
+                                <p>Enter search terms to find existing patients</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <div></div> <!-- Empty div for spacing -->
+                            <button class="btn-next" onclick="nextStep()">
+                                Continue to New Patient <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Personal Information -->
+                <div id="step2" class="form-sections">
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="firstName" class="required">First Name</label>
+                                <input type="text" id="firstName" class="form-control" required>
+                                <div class="error-message" id="firstNameError">Please enter first name</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="middleName">Middle Name</label>
+                                <input type="text" id="middleName" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="lastName" class="required">Last Name</label>
+                                <input type="text" id="lastName" class="form-control" required>
+                                <div class="error-message" id="lastNameError">Please enter last name</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gender" class="required">Gender</label>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="gender" value="male" required>
+                                        Male
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="gender" value="female">
+                                        Female
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="gender" value="other">
+                                        Other
+                                    </label>
+                                </div>
+                                <div class="error-message" id="genderError">Please select gender</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="dateOfBirth" class="required">Date of Birth</label>
+                                <input type="date" id="dateOfBirth" class="form-control" required max="<?php echo date('Y-m-d'); ?>">
+                                <div class="error-message" id="dobError">Please enter valid date of birth</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="age">Age</label>
+                                <input type="number" id="age" class="form-control" min="0" max="150" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="nationalId">National ID / Passport</label>
+                                <input type="text" id="nationalId" class="form-control">
+                                <div class="form-hint">Enter government-issued identification number</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="maritalStatus">Marital Status</label>
+                                <select id="maritalStatus" class="form-control">
+                                    <option value="">Select</option>
+                                    <option value="single">Single</option>
+                                    <option value="married">Married</option>
+                                    <option value="divorced">Divorced</option>
+                                    <option value="widowed">Widowed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn-back" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button class="btn-next" onclick="nextStep()">
+                            Continue to Medical Info <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Medical Information -->
+                <div id="step3" class="form-sections">
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-heartbeat"></i> Medical Information</h3>
+                            <span class="section-optional">(Optional)</span>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="bloodType">Blood Type</label>
+                                <select id="bloodType" class="form-control">
+                                    <option value="">Unknown</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="allergies">Allergies</label>
+                                <textarea id="allergies" class="form-control" rows="3" placeholder="List any known allergies..."></textarea>
+                                <div class="form-hint">Separate multiple allergies with commas</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="chronicConditions">Chronic Conditions</label>
+                                <textarea id="chronicConditions" class="form-control" rows="3" placeholder="List any chronic conditions..."></textarea>
+                                <div class="form-hint">e.g., Diabetes, Hypertension, Asthma</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="currentMedications">Current Medications</label>
+                                <textarea id="currentMedications" class="form-control" rows="3" placeholder="List current medications..."></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="familyHistory">Family Medical History</label>
+                                <textarea id="familyHistory" class="form-control" rows="3" placeholder="Family medical history..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn-back" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button class="btn-next" onclick="nextStep()">
+                            Continue to Contact Info <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Contact Information -->
+                <div id="step4" class="form-sections">
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="phone" class="required">Phone Number</label>
+                                <input type="tel" id="phone" class="form-control" required>
+                                <div class="error-message" id="phoneError">Please enter valid phone number</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" class="form-control">
+                                <div class="error-message" id="emailError">Please enter valid email address</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="address">Address</label>
+                                <textarea id="address" class="form-control" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <input type="text" id="city" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="state">State/Province</label>
+                                <input type="text" id="state" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="zipCode">Zip/Postal Code</label>
+                                <input type="text" id="zipCode" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="country">Country</label>
+                                <input type="text" id="country" class="form-control" value="United States">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user-friends"></i> Emergency Contact</h3>
+                            <span class="section-optional">(Optional)</span>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="emergencyName">Full Name</label>
+                                <input type="text" id="emergencyName" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="emergencyRelationship">Relationship</label>
+                                <input type="text" id="emergencyRelationship" class="form-control" placeholder="e.g., Spouse, Parent, Sibling">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="emergencyPhone">Phone Number</label>
+                                <input type="tel" id="emergencyPhone" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn-back" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button class="btn-next" onclick="nextStep()">
+                            Review & Submit <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Review & Submit -->
+                <div id="step5" class="form-sections">
+                    <div class="patient-preview">
+                        <div class="preview-header">
+                            <h3><i class="fas fa-user-check"></i> Patient Information Summary</h3>
+                            <button class="btn-edit" onclick="goToStep(2)">
+                                <i class="fas fa-edit"></i> Edit Information
+                            </button>
+                        </div>
+                        
+                        <div class="preview-grid" id="patientPreview">
+                            <!-- Preview will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-file-upload"></i> Upload Documents</h3>
+                            <span class="section-optional">(Optional)</span>
+                        </div>
+                        
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h4>Click to upload documents</h4>
+                            <p>Supported files: PDF, JPG, PNG (Max 5MB each)</p>
+                            <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+                        </div>
+                        
+                        <div class="uploaded-files" id="uploadedFiles">
+                            <!-- Uploaded files will appear here -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-sticky-note"></i> Additional Notes</h3>
+                            <span class="section-optional">(Optional)</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <textarea id="additionalNotes" class="form-control" rows="4" placeholder="Any additional information about the patient..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn-back" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button class="btn-submit" onclick="submitRegistration()">
+                            <i class="fas fa-save"></i> Register Patient
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal success-modal" id="successModal">
+        <div class="modal-content">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            
+            <h2>Patient Registered Successfully!</h2>
+            <p>The patient has been added to the system successfully.</p>
+            
+            <div class="patient-id-display" id="generatedPatientId">
+                <!-- Patient ID will appear here -->
+            </div>
+            
+            <p>You can now create a test order or continue with other tasks.</p>
+            
+            <div class="success-actions">
+                <button class="btn-back" onclick="closeSuccessModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+                <button class="btn-next" onclick="createTestOrder()">
+                    <i class="fas fa-file-medical"></i> Create Test Order
+                </button>
+                <button class="btn-submit" onclick="printPatientCard()">
+                    <i class="fas fa-print"></i> Print Patient Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/main.js"></script>
+    <script src="../js/patients.js"></script>
+    <script>
+        // Patient Registration JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePatientRegistration();
+        });
+    </script>
+</body>
+</html>
